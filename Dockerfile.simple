@@ -1,0 +1,27 @@
+FROM python:3.10-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    openbabel \
+    autodock-vina \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python packages
+RUN pip3 install --no-cache-dir \
+    "numpy<2.0" \
+    scipy \
+    rdkit \
+    biopython
+
+# Set working directory
+WORKDIR /app
+
+# Copy pipeline scripts
+COPY pipeline.py bridge.py utils.py /app/
+
+# Default command
+CMD ["python3", "--version"]
